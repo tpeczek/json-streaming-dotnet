@@ -79,6 +79,11 @@ public class NdjsonAsyncEnumerableBinding<T> : IBindableFromHttpContext<NdjsonAs
 
     private static bool IsUtf8Encoding(StringSegment charset)
     {
+        if (!charset.HasValue)
+        {
+            return true;
+        }
+
         try
         {
             if (charset.Length > 2 && charset[0] == '\"' && charset[charset.Length - 1] == '\"')

@@ -26,7 +26,9 @@ namespace Ndjson.AsyncStreams.AspNetCore.Tests.Unit.Http
         public static IEnumerable<object[]> SUPPORTED_CONTENT_TYPES => new List<object[]>
         {
             new object[] { NDJSON_CONTENT_TYPE },
-            new object[] { JSONL_CONTENT_TYPE }
+            new object[] { JSONL_CONTENT_TYPE },
+            new object[] { "application/x-ndjson" },
+            new object[] { "application/jsonl" }
         };
 
         private struct ValueType
@@ -82,6 +84,18 @@ namespace Ndjson.AsyncStreams.AspNetCore.Tests.Unit.Http
         public async Task BindAsync_ForNotSupportedContentType_BindingErrorStatuCodeIs415UnsupportedMediaType()
         {
             HttpContext context = PrepareHttpContext(contentType: "application/json");
+
+            var binding = await NdjsonAsyncEnumerableBinding<ValueType>.BindAsync(context, ENDPOINT_HANDLER_PARAMETER);
+
+            Assert.Equal(StatusCodes.Status415UnsupportedMediaType, binding.Error.StatusCode);
+        }
+
+        [Theory]
+        [InlineData("application/x-ndjson; charset=utf-16")]
+        [InlineData("application/jsonl; charset=utf-16")]
+        public async Task BindAsync_ForNonUtf8Charset_ReturnsUnsupportedMediaType(string contentType)
+        {
+            HttpContext context = PrepareHttpContext(contentType: contentType);
 
             var binding = await NdjsonAsyncEnumerableBinding<ValueType>.BindAsync(context, ENDPOINT_HANDLER_PARAMETER);
 
