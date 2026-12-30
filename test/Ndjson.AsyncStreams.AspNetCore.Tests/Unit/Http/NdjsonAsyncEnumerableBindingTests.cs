@@ -1,33 +1,29 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.Net.Http.Headers;
-using Moq;
-using Ndjson.AsyncStreams.AspNetCore.Http;
-using Newtonsoft.Json.Linq;
-using System;
-using System.Collections.Generic;
+﻿using System;
 using System.IO;
-using System.Reflection;
 using System.Text;
+using System.Reflection;
 using System.Threading.Tasks;
+using System.Collections.Generic;
+using Microsoft.AspNetCore.Http;
+using Moq;
 using Xunit;
+using Ndjson.AsyncStreams.AspNetCore.Http;
 
 namespace Ndjson.AsyncStreams.AspNetCore.Tests.Unit.Http
 {
     public class NdjsonAsyncEnumerableBindingTests
     {
-        private static readonly string NDJSON_CONTENT_TYPE = new MediaTypeHeaderValue("application/x-ndjson")
+        public static IEnumerable<object[]> SUPPORTED_CONTENT_TYPES_WITH_NOT_SUPPORTED_CHARSET => new List<object[]>
         {
-            Encoding = Encoding.UTF8
-        }.ToString();
-        private static readonly string JSONL_CONTENT_TYPE = new MediaTypeHeaderValue("application/jsonl")
+            new object[] { "application/x-ndjson; charset=utf-16" },
+            new object[] { "application/jsonl; charset=utf-16" }
+        };
+
+        public static IEnumerable<object[]> SUPPORTED_CONTENT_TYPES_WITH_SUPPORTED_CHARSET => new List<object[]>
         {
-            Encoding = Encoding.UTF8
-        }.ToString();
-        public static IEnumerable<object[]> SUPPORTED_CONTENT_TYPES => new List<object[]>
-        {
-            new object[] { NDJSON_CONTENT_TYPE },
-            new object[] { JSONL_CONTENT_TYPE },
+            new object[] { "application/x-ndjson; charset=utf-8" },
             new object[] { "application/x-ndjson" },
+            new object[] { "application/jsonl; charset=utf-8" },
             new object[] { "application/jsonl" }
         };
 
@@ -91,9 +87,8 @@ namespace Ndjson.AsyncStreams.AspNetCore.Tests.Unit.Http
         }
 
         [Theory]
-        [InlineData("application/x-ndjson; charset=utf-16")]
-        [InlineData("application/jsonl; charset=utf-16")]
-        public async Task BindAsync_ForNonUtf8Charset_ReturnsUnsupportedMediaType(string contentType)
+        [MemberData(nameof(SUPPORTED_CONTENT_TYPES_WITH_NOT_SUPPORTED_CHARSET))]
+        public async Task BindAsync_ForSupportedContentTypeWithNotSupportedCharset_ReturnsUnsupportedMediaType(string contentType)
         {
             HttpContext context = PrepareHttpContext(contentType: contentType);
 
@@ -103,8 +98,8 @@ namespace Ndjson.AsyncStreams.AspNetCore.Tests.Unit.Http
         }
 
         [Theory]
-        [MemberData(nameof(SUPPORTED_CONTENT_TYPES))]
-        public async Task BindAsync_ForSupportedContentType_ReturnsBindingWithoutError(string contentType)
+        [MemberData(nameof(SUPPORTED_CONTENT_TYPES_WITH_SUPPORTED_CHARSET))]
+        public async Task BindAsync_ForSupportedContentTypeWithSupportedCharset_ReturnsBindingWithoutError(string contentType)
         {
             HttpContext context = PrepareHttpContext(contentType: contentType);
 
@@ -114,8 +109,8 @@ namespace Ndjson.AsyncStreams.AspNetCore.Tests.Unit.Http
         }
 
         [Theory]
-        [MemberData(nameof(SUPPORTED_CONTENT_TYPES))]
-        public async Task BindAsync_ForSupportedContentType_ReturnsBindingWithValue(string contentType)
+        [MemberData(nameof(SUPPORTED_CONTENT_TYPES_WITH_SUPPORTED_CHARSET))]
+        public async Task BindAsync_ForSupportedContentTypeWithSupportedCharset_ReturnsBindingWithValue(string contentType)
         {
             HttpContext context = PrepareHttpContext(contentType: contentType);
 
@@ -125,8 +120,8 @@ namespace Ndjson.AsyncStreams.AspNetCore.Tests.Unit.Http
         }
 
         [Theory]
-        [MemberData(nameof(SUPPORTED_CONTENT_TYPES))]
-        public async Task BindAsync_ForSupportedContentType_BindingValueContainsCorrectValues(string contentType)
+        [MemberData(nameof(SUPPORTED_CONTENT_TYPES_WITH_SUPPORTED_CHARSET))]
+        public async Task BindAsync_ForSupportedContentTypeWithSupportedCharset_BindingValueContainsCorrectValues(string contentType)
         {
             HttpContext context = PrepareHttpContext(contentType: contentType);
 
