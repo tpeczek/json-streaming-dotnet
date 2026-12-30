@@ -33,17 +33,7 @@ namespace Ndjson.AsyncStreams.AspNetCore.Mvc.Tests.Unit
 
         private static INdjsonWriter<ValueType> PrepareSystemTextNdjsonWriter(Stream writeStream)
         {
-#if NETCOREAPP3_1
-            JsonSerializerOptions jsonSerializerOptions = new()
-            {
-                PropertyNameCaseInsensitive = true,
-                PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-            };
-#endif
-
-#if NET8_0 || NET9_0  || NET10_0
             JsonSerializerOptions jsonSerializerOptions = new(JsonSerializerDefaults.Web);
-#endif
 
             return new SystemTextNdjsonWriter<ValueType>(writeStream, jsonSerializerOptions);
         }
